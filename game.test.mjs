@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { questions, secretCode, advanceCode, readProgress } from "./game.mjs";
+
+test("les trésors du quiz ont chacun une réponse valide", () => {
+  for (const question of questions) {
+    assert.ok(question.choices[question.answer]);
+    assert.equal(new Set(question.choices).size, question.choices.length);
+  }
+});
+
+test("le code secret fonctionne après une fausse entrée et seulement en entier", () => {
+  let sequence = ["a"];
+  for (const [index, key] of secretCode.entries()) {
+    const result = advanceCode(sequence, key);
+    assert.equal(result.unlocked, index === secretCode.length - 1);
+    sequence = result.sequence;
+  }
+  assert.equal(advanceCode(secretCode.slice(0, -1), "b").unlocked, false);
+});
+
+test("la progression invalide est nettoyée sans perdre les trésors valides", () => {
+  assert.deepEqual(readProgress({ score: -3, found: [1, 1, -1, 999, "2", 3], secret: "yes" }),
+    { score: 0, found: [1, 3], secret: false });
+  assert.deepEqual(readProgress(null), { score: 0, found: [], secret: false });
+  assert.equal(readProgress({ score: 1e12 }).score, 999999);
+});
