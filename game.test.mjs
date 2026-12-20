@@ -9,6 +9,27 @@ test("les trésors du quiz ont chacun une réponse valide", () => {
   }
 });
 
+test("aucune question ne contient sa bonne réponse", () => {
+  for (const question of questions) {
+    assert.ok(!question.question.toLocaleLowerCase("fr").includes(question.choices[question.answer].toLocaleLowerCase("fr")), question.question);
+  }
+});
+
+test("les deux variantes du code secret sont acceptées avec progression et reprise", () => {
+  for (const ending of [["a", "b"], ["b", "a"]]) {
+    const keys = [...secretCode.slice(0, 8), ...ending];
+    let sequence = [];
+    for (const [index, key] of keys.entries()) {
+      const result = advanceCode(sequence, key);
+      assert.equal(result.unlocked, index === keys.length - 1);
+      assert.equal(result.sequence.length, index + 1);
+      sequence = result.sequence;
+    }
+  }
+  const result = advanceCode(["ArrowUp", "ArrowUp"], "ArrowUp");
+  assert.deepEqual(result.sequence, ["ArrowUp", "ArrowUp"]);
+});
+
 test("le code secret fonctionne après une fausse entrée et seulement en entier", () => {
   let sequence = ["a"];
   for (const [index, key] of secretCode.entries()) {

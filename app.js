@@ -30,6 +30,39 @@ if (!storageAvailable) $("#mission-message").textContent = "La sauvegarde locale
 
 let audio;
 let soundOn = false;
+const portrait = $("#portrait");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let portraitTimer;
+function reactPortrait() {
+  if (reducedMotion.matches || document.hidden) return;
+  portrait.classList.remove("reacting");
+  void portrait.offsetWidth;
+  portrait.classList.add("reacting");
+  clearTimeout(portraitTimer);
+  portraitTimer = setTimeout(() => portrait.classList.remove("reacting"), 650);
+}
+portrait.addEventListener("pointermove", event => {
+  if (reducedMotion.matches || event.pointerType === "touch") return;
+  const bounds = portrait.getBoundingClientRect();
+  portrait.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 10}deg`);
+  portrait.style.setProperty("--tilt-y", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
+});
+portrait.addEventListener("pointerleave", () => {
+  portrait.style.removeProperty("--tilt-x");
+  portrait.style.removeProperty("--tilt-y");
+});
+reducedMotion.addEventListener("change", event => {
+  if (event.matches) {
+    portrait.style.removeProperty("--tilt-x");
+    portrait.style.removeProperty("--tilt-y");
+    portrait.classList.remove("reacting");
+  }
+});
+portrait.addEventListener("click", () => {
+  $("#portrait-feedback").textContent = "À toi de jouer, Mathieu ! ✨";
+  reactPortrait();
+  tune([523, 659, 784]);
+});
 function tune(notes = [523, 659, 784]) {
   if (!soundOn || !audio || document.hidden) return;
   const start = audio.currentTime;
@@ -90,17 +123,18 @@ function renderDecorations() {
       button.style.top = `${item.y}%`;
       button.addEventListener("click", () => {
         decorations[index].missing = false;
-        decorations[index].protectedUntil = Date.now() + 4500;
+        decorations[index].protectedUntil = Date.now() + 3000;
         progress.score = Math.min(progress.score + 1, 999999);
         $("#mission-message").textContent = target === index ? "Bien joué ! Cette décoration est protégée." : "Une décoration de plus pour la fête !";
         tune([659, 784]);
+        reactPortrait();
         save();
         renderDecorations();
       });
       container.append(button);
     }
     const missing = decorations[index].missing;
-    button.className = `decoration${missing ? " missing" : ""}`;
+    button.className = `decoration${missing ? " missing" : ""}${target === index ? " targeted" : ""}`;
     button.textContent = missing ? "+" : item.icon;
     button.setAttribute("aria-label", missing ? `Remettre la décoration ${index + 1}` : `Protéger la décoration ${index + 1}`);
   });
@@ -119,6 +153,7 @@ function scheduleApproach() {
     }
     target = available[Math.floor(Math.random() * available.length)];
     const chosen = target;
+    renderDecorations();
     const stage = $("#stage").getBoundingClientRect();
     const decoration = $("#decorations").children[chosen].getBoundingClientRect();
     const position = decoration.left + decoration.width / 2 - stage.left - mascot.offsetWidth / 2;
@@ -134,13 +169,15 @@ function scheduleApproach() {
         }
       }
       target = null;
+      renderDecorations();
       scheduleApproach();
-    }, 2200);
-  }, 4500);
+    }, 1000);
+  }, 1600);
 }
 $("#pause").addEventListener("click", () => {
   gamePaused = !gamePaused;
   target = null;
+  renderDecorations();
   $("#pause").setAttribute("aria-pressed", String(gamePaused));
   $("#pause").textContent = gamePaused ? "Reprendre" : "Mettre en pause";
   $("#mission-message").textContent = gamePaused ? "Le grincheux fait une pause. Reprends quand tu veux !" : "La chasse aux décorations reprend !";
@@ -156,15 +193,17 @@ mascot.addEventListener("click", () => {
   mascot.classList.add("wink");
   clearTimeout(glassesTimer);
   glassesTimer = setTimeout(() => mascot.classList.remove("wink"), 700);
-  if (target !== null) decorations[target].protectedUntil = Date.now() + 4500;
+  if (target !== null) decorations[target].protectedUntil = Date.now() + 3000;
   $("#mission-message").textContent = "Hé ! Pas les lunettes ! Le grincheux perd un instant le fil.";
   tune([392, 330, 523]);
 });
 document.addEventListener("visibilitychange", () => {
+  document.body.classList.toggle("page-hidden", document.hidden);
   if (document.hidden) {
     clearTimeout(approachTimer);
     clearTimeout(theftTimer);
     target = null;
+    renderDecorations();
     if (audio && audio.state === "running") audio.suspend().catch(error => console.warn("Suspension audio impossible.", error));
   } else {
     scheduleApproach();
@@ -225,6 +264,7 @@ function renderQuestion() {
       if (!progress.found.includes(questionIndex)) progress.found.push(questionIndex);
       save();
       renderInventory();
+      reactPortrait();
       tune();
     });
     return button;
@@ -235,23 +275,45 @@ $("#next-question").addEventListener("click", () => {
   renderQuestion();
 });
 let code = [];
+const secretKeyboard = $("#secret-keyboard");
+let keyboardCapture = false;
+function setKeyboardCapture(enabled) {
+  keyboardCapture = enabled;
+  secretKeyboard.setAttribute("aria-pressed", String(enabled));
+  secretKeyboard.textContent = enabled ? "Clavier actif · Échap pour quitter" : "Activer le clavier";
+  if (enabled) secretKeyboard.focus();
+}
+secretKeyboard.addEventListener("click", () => setKeyboardCapture(!keyboardCapture));
+secretKeyboard.addEventListener("blur", () => setKeyboardCapture(false));
 function enterCode(key) {
   const result = advanceCode(code, key);
   code = result.sequence;
+  $("#secret-progress").textContent = `Code : ${code.length} / ${secretCode.length}`;
   if (result.unlocked) {
     progress.secret = true;
     code = [];
     save();
     renderInventory();
     $("#secret-status").textContent = "Secret découvert : la fête est passée en mode multivers !";
+    reactPortrait();
     celebrate();
     tune([392, 523, 659, 784, 1047]);
   }
 }
 document.addEventListener("keydown", event => {
-  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")) return;
+  if (event.key === "Escape" && keyboardCapture) {
+    setKeyboardCapture(false);
+    return;
+  }
+  const interactive = event.target.closest("button, a, [role='button']");
+  const controllerFocused = Boolean(interactive?.closest(".controller"));
+  if (!(keyboardCapture && event.target === secretKeyboard) && !controllerFocused) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  if (secretCode.includes(key)) enterCode(key);
+  if (secretCode.includes(key)) {
+    event.preventDefault();
+    enterCode(key);
+  }
 });
 document.querySelectorAll("[data-code]").forEach(button => button.addEventListener("click", () => enterCode(button.dataset.code)));
 function celebrate() {
@@ -278,6 +340,7 @@ $("#reset").addEventListener("click", () => {
   decorations = decorationData.map(() => ({ missing: false, protectedUntil: 0 }));
   questionIndex = 0;
   code = [];
+  $("#secret-progress").textContent = `Code : 0 / ${secretCode.length}`;
   save();
   renderDecorations();
   renderInventory();

@@ -29,17 +29,17 @@
           <a class="primary" href="#mission">Sauver la fête <span aria-hidden="true">↘</span></a>
           <p class="hero-note">Une aventure fabriquée avec ♥ rien que pour toi.</p>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="hero-star star-a">✦</div><div class="hero-star star-b">✳</div><div class="hero-star star-c">✦</div>
-          <div class="planet">✶</div>
-          <div class="hero-badge">Joyeux<br><strong>toi !</strong></div>
-          <div class="hero-gift">🎁</div>
-          <span class="arcade-label">INSERT JOIE <b>♥</b></span>
+        <div class="hero-art">
+          <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="hero-star star-a" aria-hidden="true">✦</div><div class="hero-star star-b" aria-hidden="true">✳</div><div class="hero-star star-c" aria-hidden="true">✦</div>
+          <button type="button" class="portrait" id="portrait" aria-label="Faire réagir la caricature de Mathieu">
+            <span class="portrait-frame"><img src="assets/mathieu-caricature.webp" width="1000" height="1000" alt=""></span>
+          </button>
+          <div class="hero-badge" aria-hidden="true">Joyeux<br><strong>toi !</strong></div>
+          <div class="hero-gift" aria-hidden="true">🎁</div>
+          <span class="portrait-hint" id="portrait-feedback" aria-live="polite">Touche le portrait ✨</span>
         </div>
       </section>
-
-      <div class="marquee" aria-label="Un voyage dans la pop culture"><span>SAILOR MOON ✦ ZELDA ✦ SECRET OF MANA ✦ DRAGON BALL ✦ STARGATE SG-1 ✦ FINAL FANTASY ✦ GOLDENEYE 007 ✦ LES SIMPSON ✦ CARDCAPTOR SAKURA ✦</span></div>
 
       <section class="mission section" id="mission">
         <div class="section-heading">
@@ -107,7 +107,7 @@
         </div>
         <div class="inventory" id="inventory" role="list" aria-label="Trésors du quiz"></div>
         <div class="secret-panel">
-          <div><p class="eyebrow">Une curiosité ?</p><h3>La borne cache un secret.</h3><p>Sur clavier, les anciens connaissent le chemin. Sur écran tactile, essaie les commandes ci-contre.</p><p id="secret-status" aria-live="polite"></p></div>
+          <div><p class="eyebrow">Une curiosité ?</p><h3>La borne cache un secret.</h3><p>Essaie les commandes ou active la saisie au clavier pour jouer sans faire défiler la page.</p><button type="button" class="small-button" id="secret-keyboard" aria-pressed="false">Activer le clavier</button><p id="secret-progress" aria-live="polite">Code : 0 / 10</p><p id="secret-status" aria-live="polite"></p></div>
           <div class="controller" aria-label="Commandes du code secret">
             <button type="button" data-code="ArrowUp" aria-label="Haut">↑</button>
             <div><button type="button" data-code="ArrowLeft" aria-label="Gauche">←</button><button type="button" data-code="ArrowDown" aria-label="Bas">↓</button><button type="button" data-code="ArrowRight" aria-label="Droite">→</button></div>
