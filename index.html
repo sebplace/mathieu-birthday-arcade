@@ -7,8 +7,8 @@
   <meta name="description" content="Une petite arcade de Noël pour l'anniversaire de Mathieu.">
   <title>Joyeux anniversaire Mathieu !</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <div class="page">
@@ -37,19 +37,19 @@
           </button>
           <div class="hero-badge" aria-hidden="true">Joyeux<br><strong>toi !</strong></div>
           <div class="hero-gift" aria-hidden="true">🎁</div>
-          <span class="portrait-hint" id="portrait-feedback" aria-live="polite">Touche le portrait ✨</span>
+          <span class="portrait-hint" id="portrait-feedback" aria-live="polite">Mathieu entre en scène ! Touche son portrait.</span>
         </div>
       </section>
 
       <section class="mission section" id="mission">
         <div class="section-heading">
           <div><p class="eyebrow">Mission de Noël</p><h2>Panique dans<br>le sapin !</h2></div>
-          <p>Un grincheux à lunettes fait disparaître les décorations. Clique dessus pour les sauver ; quand il en vole une, clique sur son emplacement pour la remettre.</p>
+          <p>Protège 12 décorations ciblées avant que le grincheux n'en vole 4 ! Clique sur la déco entourée ; clique sur + pour remettre une déco volée.</p>
         </div>
         <div class="machine">
           <div class="machine-top">
             <div><span class="live-dot"></span> LA FÊTE EST EN JEU</div>
-            <div id="score" aria-live="polite">0 sauvetage</div>
+            <div><span id="mission-progress">Défenses : 0 / 12 · Décos volées : 0 / 4</span><br><span id="score">0 sauvetage au total</span></div>
           </div>
           <div class="stage" id="stage">
             <div class="stage-stars" aria-hidden="true">✦　 ⋆　　 ✧　　 ⋆　　 ✦　　 ⋆　　 ✧　　 ⋆</div>
@@ -77,8 +77,8 @@
             <div class="snowbank" aria-hidden="true"></div>
           </div>
           <div class="machine-bottom">
-            <p id="mission-message" aria-live="polite">À toi de jouer : protège les décorations !</p>
-            <div class="game-controls"><button type="button" class="small-button" id="pause" aria-pressed="false">Mettre en pause</button><button type="button" class="small-button" id="restore">Tout remettre</button></div>
+            <p id="mission-message" aria-live="polite">Prêt ? Lance la partie quand tu veux.</p>
+            <div class="game-controls"><button type="button" class="small-button" id="start-game">Démarrer la partie</button><button type="button" class="small-button" id="pause" aria-pressed="false" disabled>Mettre en pause</button><button type="button" class="small-button" id="slow-game" aria-pressed="false">Mode tranquille : non</button></div>
           </div>
         </div>
         <p class="hint">Astuce : ses lunettes sont peut-être plus fragiles que son air grincheux.</p>
@@ -107,7 +107,7 @@
         </div>
         <div class="inventory" id="inventory" role="list" aria-label="Trésors du quiz"></div>
         <div class="secret-panel">
-          <div><p class="eyebrow">Une curiosité ?</p><h3>La borne cache un secret.</h3><p>Essaie les commandes ou active la saisie au clavier pour jouer sans faire défiler la page.</p><button type="button" class="small-button" id="secret-keyboard" aria-pressed="false">Activer le clavier</button><p id="secret-progress" aria-live="polite">Code : 0 / 10</p><p id="secret-status" aria-live="polite"></p></div>
+          <div><p class="eyebrow">Une curiosité ?</p><h3>La borne cache un secret.</h3><p>Essaie les commandes ou active la saisie au clavier pour jouer sans faire défiler la page.</p><button type="button" class="small-button" id="secret-keyboard" aria-pressed="false">Activer le clavier</button><p id="secret-progress" aria-live="polite">À toi de découvrir la combinaison.</p><p id="secret-status" aria-live="polite"></p><button type="button" class="small-button" id="open-secret" hidden>Retourner dans la salle secrète</button></div>
           <div class="controller" aria-label="Commandes du code secret">
             <button type="button" data-code="ArrowUp" aria-label="Haut">↑</button>
             <div><button type="button" data-code="ArrowLeft" aria-label="Gauche">←</button><button type="button" data-code="ArrowDown" aria-label="Bas">↓</button><button type="button" data-code="ArrowRight" aria-label="Droite">→</button></div>
@@ -127,5 +127,17 @@
     </main>
     <footer><span>Fabriqué avec ♥ pour Mathieu.</span><button type="button" id="reset">Rejouer depuis le début</button></footer>
   </div>
+  <dialog id="secret-room" aria-labelledby="secret-title">
+    <div class="secret-room">
+      <p class="eyebrow">Niveau secret débloqué !</p>
+      <h2 id="secret-title">Mathieu contre la machine à voler les anniversaires</h2>
+      <p>Choisis 5 sceaux indiqués par la machine ; tu as droit à 2 erreurs pour sauver le gâteau.</p>
+      <p id="boss-message" aria-live="polite">Vite ! Désamorce la machine avant qu'elle ne transforme le gâteau en brocoli.</p>
+      <div class="boss" aria-hidden="true"><span>▰</span><strong>ಠ_ಠ</strong><span>⚡</span></div>
+      <p id="boss-progress">Sceaux : 0 / 5 · Vies : 3 / 3</p>
+      <div class="secret-actions" id="boss-controls" role="group" aria-label="Choisir le bon sceau"><button type="button" class="primary" data-seal="Gâteau">🍰 Gâteau</button><button type="button" class="primary" data-seal="Cadeau">🎁 Cadeau</button><button type="button" class="primary" data-seal="Étoile">⭐ Étoile</button></div>
+      <div class="secret-actions"><button type="button" class="small-button" id="boss-replay" hidden>Rejouer</button><button type="button" class="small-button" id="secret-close">Retour à la fête</button></div>
+    </div>
+  </dialog>
 </body>
 </html>

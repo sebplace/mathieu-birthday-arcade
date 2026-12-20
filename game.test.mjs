@@ -15,6 +15,20 @@ test("aucune question ne contient sa bonne réponse", () => {
   }
 });
 
+test("les indices des questions signalées ne révèlent pas leur réponse", () => {
+  const jurassic = questions.find(question => question.work === "Jurassic Park");
+  assert.match(jurassic.question, /1993/);
+  assert.doesNotMatch(jurassic.question, /jurassic|hammond/i);
+  const mana = questions.find(question => question.work === "Secret of Mana");
+  assert.doesNotMatch(mana.question, /mana/i);
+  const bond = questions.find(question => question.work === "GoldenEye 007");
+  assert.notEqual(bond.choices[bond.answer], "James Bond");
+  const ghostbusters = questions.find(question => question.work === "Ghostbusters");
+  assert.notEqual(ghostbusters.choices[ghostbusters.answer], "Des fantômes");
+  const pokemon = questions.find(question => question.work === "Pokémon");
+  assert.ok(pokemon.choices.includes("Voltali") && pokemon.choices.includes("Élektek"));
+});
+
 test("les deux variantes du code secret sont acceptées avec progression et reprise", () => {
   for (const ending of [["a", "b"], ["b", "a"]]) {
     const keys = [...secretCode.slice(0, 8), ...ending];
